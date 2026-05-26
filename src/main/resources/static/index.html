@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BookSmart</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f4f6f8;
+      color: #1a1a1a;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      color: #1a1a1a;
+      margin-bottom: 0.2rem;
+    }
+
+    .subtitle {
+      color: #999;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 2rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      max-width: 1100px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e6ea;
+      border-radius: 10px;
+      padding: 1.2rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .card-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #aaa;
+      margin-bottom: 1rem;
+    }
+
+    input {
+      width: 100%;
+      background: #f9fafb;
+      border: 1px solid #dde1e7;
+      border-radius: 6px;
+      padding: 0.5rem 0.7rem;
+      color: #1a1a1a;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      margin-bottom: 0.6rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus { border-color: #4a6cf7; background: #fff; }
+
+    .btn {
+      padding: 0.45rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      margin-right: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .btn:hover { opacity: 0.8; }
+    .btn-green  { background: #4a6cf7; color: #fff; font-weight: bold; }
+    .btn-red    { background: transparent; border: 1px solid #e74c3c; color: #e74c3c; }
+    .btn-gray   { background: transparent; border: 1px solid #ccc; color: #666; }
+
+    /* Response viewer */
+    .response-box {
+      margin-top: 1rem;
+      background: #f9fafb;
+      border: 1px solid #e2e6ea;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .response-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0.8rem;
+      border-bottom: 1px solid #e2e6ea;
+      font-size: 10px;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      background: #f1f3f5;
+    }
+
+    .status-pill {
+      padding: 0.15rem 0.5rem;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .s2xx { background: #e6f9e6; color: #27ae60; }
+    .s4xx { background: #fff3e0; color: #e67e22; }
+    .s5xx { background: #fdecea; color: #e74c3c; }
+    .s000 { background: #efefef; color: #999; }
+
+    .response-body {
+      padding: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #444;
+      font-size: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    /* Error showcase */
+    .showcase-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.6rem 0.8rem;
+      background: #f9fafb;
+      border: 1px solid #e2e6ea;
+      border-radius: 6px;
+      color: #555;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .showcase-btn:hover { border-color: #4a6cf7; background: #f0f3ff; color: #1a1a1a; }
+
+    .showcase-btn .tag {
+      display: inline-block;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-size: 10px;
+      margin-right: 0.5rem;
+      font-weight: bold;
+    }
+
+    .tag-409 { background: #fff3e0; color: #e67e22; }
+    .tag-404 { background: #eef2ff; color: #4a6cf7; }
+    .tag-400 { background: #fff8e1; color: #f39c12; }
+    .tag-500 { background: #fdecea; color: #e74c3c; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #aaa; padding: 0.5rem 0.6rem; text-align: left; border-bottom: 1px solid #e2e6ea; }
+    td { padding: 0.6rem 0.6rem; border-bottom: 1px solid #f0f2f5; color: #333; font-size: 12px; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 99px; font-size: 10px; text-transform: uppercase; font-weight: bold; }
+    .confirmed { background: #e6f9e6; color: #27ae60; }
+    .cancelled { background: #fff3e0; color: #e67e22; }
+
+    .empty { text-align: center; padding: 1.5rem; color: #bbb; font-size: 11px; }
+
+    .full { grid-column: 1 / -1; }
+
+    .key   { color: #4a6cf7; }
+    .str   { color: #27ae60; }
+    .num   { color: #e67e22; }
+    .null  { color: #e74c3c; }
+  </style>
+</head>
+<body>
+
+<h1>BookSmart</h1>
+<div class="subtitle">Booking Management System — Error Handling Demo</div>
+
+<div class="grid">
+
+  <!-- Create Booking -->
+  <div class="card">
+    <div class="card-label">POST /api/bookings — Create Booking</div>
+    <input type="text"  id="customerName" placeholder="Customer Name" />
+    <input type="date"  id="slotDate" />
+    <input type="time"  id="slotTime" />
+    <button class="btn btn-green" onclick="createBooking()">Create Booking</button>
+    <div class="response-box">
+      <div class="response-header">
+        <span>Response</span>
+        <span class="status-pill s000" id="createStatus">—</span>
+      </div>
+      <div class="response-body" id="createResponse">Waiting...</div>
+    </div>
+  </div>
+
+  <!-- Get All + Cancel -->
+  <div class="card">
+    <div class="card-label">GET /api/bookings — All Bookings</div>
+    <button class="btn btn-gray" onclick="loadBookings()">Load All Bookings</button>
+    <div id="bookingsTable"><div class="empty">Click to load.</div></div>
+    <div class="response-box" style="margin-top:0.8rem">
+      <div class="response-header">
+        <span>Response</span>
+        <span class="status-pill s000" id="listStatus">—</span>
+      </div>
+      <div class="response-body" id="listResponse">Waiting...</div>
+    </div>
+  </div>
+
+  <!-- Error Showcase -->
+  <div class="card full">
+    <div class="card-label">Error Handling Showcase — Click to trigger each error</div>
+
+    <button class="showcase-btn" onclick="triggerValidation()">
+      <span class="tag tag-400">400</span> Validation Error — Submit empty booking fields
+    </button>
+    <button class="showcase-btn" onclick="triggerDoubleBook()">
+      <span class="tag tag-409">409</span> Conflict — Book the same slot twice
+    </button>
+    <button class="showcase-btn" onclick="triggerNotFound()">
+      <span class="tag tag-404">404</span> Not Found — Get booking with ID 9999
+    </button>
+    <button class="showcase-btn" onclick="triggerCancelNotFound()">
+      <span class="tag tag-404">404</span> Not Found — Cancel booking with ID 9999
+    </button>
+    <button class="showcase-btn" onclick="triggerAlreadyCancelled()">
+      <span class="tag tag-400">400</span> Bad Request — Cancel an already cancelled booking (enter ID below)
+      <input type="number" id="cancelId" placeholder="Booking ID" onclick="event.stopPropagation()" style="margin-top:0.5rem;width:160px"/>
+    </button>
+
+    <div class="response-box" style="margin-top:1rem">
+      <div class="response-header">
+        <span>Error Response</span>
+        <span class="status-pill s000" id="errorStatus">—</span>
+        <span id="errorLabel" style="color:#444;font-size:10px"></span>
+      </div>
+      <div class="response-body" id="errorResponse">Click any button above to see the standardized error response.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://localhost:8080/api/bookings';
+
+  function colorize(obj) {
+    const json = JSON.stringify(obj, null, 2);
+    return json
+            .replace(/"([^"]+)":/g, '<span class="key">"$1"</span>:')
+            .replace(/: "([^"]*)"/g, ': <span class="str">"$1"</span>')
+            .replace(/: (\d+)/g, ': <span class="num">$1</span>')
+            .replace(/: (true|false)/g, ': <span class="num">$1</span>')
+            .replace(/: null/g, ': <span class="null">null</span>');
+  }
+
+  function statusClass(code) {
+    if (!code) return 's000';
+    if (code >= 200 && code < 300) return 's2xx';
+    if (code >= 400 && code < 500) return 's4xx';
+    return 's5xx';
+  }
+
+  function setResponse(statusEl, bodyEl, status, data) {
+    statusEl.textContent = status || '—';
+    statusEl.className = 'status-pill ' + statusClass(status);
+    bodyEl.innerHTML = colorize(data);
+  }
+
+  async function createBooking() {
+    const name = document.getElementById('customerName').value.trim();
+    const date = document.getElementById('slotDate').value;
+    const time = document.getElementById('slotTime').value;
+    const statusEl = document.getElementById('createStatus');
+    const bodyEl   = document.getElementById('createResponse');
+
+    try {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerName: name, slotDate: date, slotTime: time })
+      });
+      const data = await res.json();
+      setResponse(statusEl, bodyEl, res.status, data);
+      if (res.ok) loadBookings();
+    } catch (e) {
+      setResponse(statusEl, bodyEl, null, { error: 'Cannot connect to server. Is Spring Boot running?' });
+    }
+  }
+
+  async function loadBookings() {
+    const statusEl = document.getElementById('listStatus');
+    const bodyEl   = document.getElementById('listResponse');
+    const tableEl  = document.getElementById('bookingsTable');
+
+    try {
+      const res  = await fetch(API);
+      const data = await res.json();
+      setResponse(statusEl, bodyEl, res.status, data);
+
+      if (!data.length) {
+        tableEl.innerHTML = '<div class="empty">No bookings yet.</div>';
+        return;
+      }
+
+      tableEl.innerHTML = `
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            ${data.map(b => `
+              <tr>
+                <td>#${b.id}</td>
+                <td>${b.customerName}</td>
+                <td>${b.slotDate}</td>
+                <td>${b.slotTime}</td>
+                <td><span class="badge ${b.status.toLowerCase()}">${b.status}</span></td>
+                <td>${b.status === 'CONFIRMED'
+              ? `<button class="btn btn-red" onclick="cancelBooking(${b.id})">Cancel</button>`
+              : '—'}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    } catch (e) {
+      setResponse(statusEl, bodyEl, null, { error: 'Cannot connect to server.' });
+    }
+  }
+
+  async function cancelBooking(id) {
+    const statusEl = document.getElementById('listStatus');
+    const bodyEl   = document.getElementById('listResponse');
+    try {
+      const res  = await fetch(`${API}/${id}/cancel`, { method: 'PUT' });
+      const data = await res.json();
+      setResponse(statusEl, bodyEl, res.status, data);
+      loadBookings();
+    } catch (e) {
+      setResponse(statusEl, bodyEl, null, { error: 'Cannot connect to server.' });
+    }
+  }
+
+  // ── Error Showcase ──────────────────────────────────────
+
+  async function showError(label, fetchFn) {
+    const statusEl = document.getElementById('errorStatus');
+    const bodyEl   = document.getElementById('errorResponse');
+    const labelEl  = document.getElementById('errorLabel');
+    labelEl.textContent = label;
+    try {
+      const res  = await fetchFn();
+      const data = await res.json();
+      setResponse(statusEl, bodyEl, res.status, data);
+    } catch (e) {
+      setResponse(statusEl, bodyEl, null, { error: 'Cannot connect to server.' });
+    }
+  }
+
+  function triggerValidation() {
+    showError('400 — Validation Failed', () =>
+            fetch(API, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ customerName: '', slotDate: '', slotTime: '' })
+            })
+    );
+  }
+
+  function triggerDoubleBook() {
+    const payload = { customerName: 'Test', slotDate: '2025-01-01', slotTime: '09:00' };
+    // First book, then book again
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+            .then(() => showError('409 — Slot Already Booked', () =>
+                    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+            ));
+  }
+
+  function triggerNotFound() {
+    showError('404 — Booking Not Found', () => fetch(`${API}/9999`));
+  }
+
+  function triggerCancelNotFound() {
+    showError('404 — Cancel Not Found', () =>
+            fetch(`${API}/9999/cancel`, { method: 'PUT' })
+    );
+  }
+
+  function triggerAlreadyCancelled() {
+    const id = document.getElementById('cancelId').value;
+    if (!id) { alert('Enter a booking ID that is already cancelled.'); return; }
+    showError('400 — Already Cancelled', () =>
+            fetch(`${API}/${id}/cancel`, { method: 'PUT' })
+    );
+  }
+
+  loadBookings();
+</script>
+</body>
+</html>
